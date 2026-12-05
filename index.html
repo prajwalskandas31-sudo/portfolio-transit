@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prajwal Skanda S</title>
+<meta name="description" content="Prajwal Skanda S, AI Engineer in Bengaluru. RAG, multi-agent systems and voice AI.">
+<meta property="og:title" content="Prajwal Skanda S, AI Engineer">
+<meta property="og:image" content="ps-portrait.jpg">
+<link rel="icon" href="ps-avatar.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Noto+Sans+Kannada:wght@500;700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+/* VOICE  bold, civic, playful: Bengaluru's own metro wayfinding
+   IDEA   the site is a metro line; each section is a station and a train rides down as you scroll
+   PICTURE the route rail with a moving train, station plates, a departure board, an in-train next-stop display
+   COLOUR palettes named after real Namma Metro lines: Purple, Green, Yellow, Pink, Blue, plus Night
+   TYPE   Figtree 900 signage + Figtree text, DotGothic16 for LED boards, Noto Sans Kannada for bilingual plates
+   LAYOUT rail on the left of every section, content right; rail thins on phones; next-stop bar fixed at the bottom */
+:root{--bg:#fff;--ink:#10151f;--mute:#5a6273;--soft:#f3f4f7;--rule:#e2e4ea;--sign:#0f1b3d;--sign2:#1a2a5a;--line:#7a2a91;--lineink:#fff;--alt:#0a9a4a;--led:#ffb020;color-scheme:light}
+[data-pal=green]{--line:#0a9a4a;--sign:#0c2a1c;--sign2:#14402b;--alt:#7a2a91}
+[data-pal=yellow]{--line:#f2b705;--lineink:#1b1500;--sign:#1d1d1f;--sign2:#2e2e31;--alt:#0b5fd6}
+[data-pal=pink]{--line:#e0458b;--sign:#2a0f22;--sign2:#3f1834;--alt:#0a9a4a}
+[data-pal=blue]{--line:#0b5fd6;--sign:#0a1a33;--sign2:#142b52;--alt:#f2b705}
+[data-pal=night]{--bg:#0d1117;--ink:#e9edf3;--mute:#9aa3b2;--soft:#151b24;--rule:#252d3a;--sign:#05080d;--sign2:#121a26;--line:#a35bd1;--alt:#2fbf71;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:64px;transition:background .3s,color .3s}
+h1,h2,h3{font-weight:900;letter-spacing:-.02em;line-height:1.02;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+:focus-visible{outline:3px solid var(--line);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sign);color:#fff;position:relative;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;text-decoration:none;margin-right:auto}
+.lg i{width:28px;height:28px;border-radius:50%;background:var(--line);border:5px solid #fff}
+.top nav{display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{text-decoration:none;font-weight:700;font-size:14px;padding:7px 12px 7px 8px;border-radius:99px;border:2px solid var(--sign2);display:inline-flex;align-items:center;gap:6px}
+.top nav a:hover{border-color:#fff}
+.top nav b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--lineink);font-size:11px}
+@media(max-width:640px){.top nav a span{display:none}.top nav a{padding:7px}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="lg" href="#home"><i></i>Prajwal Skanda S</a>
+  <nav aria-label="Stations" id="nav"></nav>
+</div></header>
+
+<style>
+.route{position:relative;padding-left:76px}
+.route::before{content:"";position:absolute;left:30px;top:0;bottom:0;width:12px;background:var(--line);border-radius:6px}
+.train{position:absolute;left:21px;top:0;width:30px;height:72px;z-index:3;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.stn{position:relative;padding:clamp(40px,5.5vw,76px) 0}
+.stn>.dot{position:absolute;left:-60px;top:clamp(44px,5.8vw,80px);width:44px;height:44px;border-radius:50%;background:var(--bg);border:9px solid var(--sign);z-index:2;transition:background .3s,border-color .3s,transform .3s}
+.stn.passed>.dot{background:var(--line);border-color:var(--sign)}
+.stn.here>.dot{transform:scale(1.15);border-color:var(--line)}
+.plate{display:inline-flex;align-items:stretch;border-radius:10px;overflow:hidden;background:var(--sign);color:#fff;margin-bottom:24px}
+.plate b{background:var(--line);color:var(--lineink);display:grid;place-items:center;padding:0 15px;font-size:18px}
+.plate span{padding:8px 16px;display:flex;flex-direction:column;line-height:1.15}
+.plate em{font:700 13px/1.25 "Noto Sans Kannada",Figtree,sans-serif;font-style:normal;color:#c9cfe6}
+.plate strong{font-size:18px;font-weight:800}
+.sec-h{font-size:clamp(34px,4.6vw,58px);margin-bottom:22px}
+@media(max-width:640px){.route{padding-left:36px}.route::before{left:10px;width:6px}.train{left:3px;width:20px;height:48px}.stn>.dot{left:-35px;width:26px;height:26px;border-width:6px}}
+</style>
+<main class="wrap"><div class="route" id="route">
+<svg class="train" id="train" viewBox="0 0 30 72" aria-hidden="true"><rect x="1" y="1" width="28" height="70" rx="12" fill="var(--sign)"/><rect x="4" y="4" width="22" height="64" rx="9" fill="var(--line)"/><rect x="7" y="9" width="16" height="10" rx="3" fill="#dfe8ff"/><rect x="7" y="25" width="16" height="7" rx="2" fill="#dfe8ff" opacity=".85"/><rect x="7" y="36" width="16" height="7" rx="2" fill="#dfe8ff" opacity=".85"/><rect x="7" y="47" width="16" height="7" rx="2" fill="#dfe8ff" opacity=".85"/><circle cx="10" cy="64" r="2" fill="#ffe08a"/><circle cx="20" cy="64" r="2" fill="#ffe08a"/></svg>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.hero h1{font-size:clamp(46px,6vw,84px);line-height:.94}
+.hero .sub{font-size:clamp(19px,1.8vw,22px);font-weight:600;margin:18px 0 12px}
+.hero p{color:var(--mute);max-width:50ch;margin:0}
+.me{display:flex;gap:16px;align-items:center;margin-top:22px}
+.me img{width:92px;height:92px;border-radius:50%;object-fit:cover;border:6px solid var(--line)}
+.me div{font-weight:800;line-height:1.35}.me small{display:block;color:var(--mute);font-weight:600}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;font-weight:800;text-decoration:none;border:2.5px solid var(--ink)}
+.btn.p{background:var(--line);border-color:var(--line);color:var(--lineink)}
+.minimap{margin-top:30px;position:relative;height:86px;overflow:hidden}
+.minimap .ln{position:absolute;left:0;right:0;top:34px;height:10px;border-radius:5px;background:var(--line)}
+.minimap .s{position:absolute;top:28px;transform:translateX(-50%);text-align:center;font-size:12.5px;font-weight:800;white-space:nowrap}
+.minimap .s i{display:block;margin:0 auto 6px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--sign)}
+.minimap .s:last-of-type i{border-color:var(--line);background:var(--sign)}
+.minimap .tr{position:absolute;top:30px;left:0;width:64px;height:18px;border-radius:9px;background:var(--sign);animation:ride 9s cubic-bezier(.6,0,.4,1) infinite}
+.minimap .tr::before{content:"";position:absolute;inset:3px 6px;border-radius:6px;background:repeating-linear-gradient(90deg,#dfe8ff 0 8px,transparent 8px 12px)}
+@keyframes ride{0%{transform:translateX(-70px)}20%{transform:translateX(calc(12% - 32px))}30%{transform:translateX(calc(12% - 32px))}45%{transform:translateX(calc(37% - 32px))}55%{transform:translateX(calc(37% - 32px))}70%{transform:translateX(calc(62% - 32px))}80%{transform:translateX(calc(62% - 32px))}100%{transform:translateX(calc(100% + 70px))}}
+.kiosk{background:var(--sign);color:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;height:min(580px,80vh);min-height:460px}
+.kbar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--sign2)}
+.kbar b{font-size:15px}.kbar small{margin-left:auto;font:13px DotGothic16,monospace;color:var(--led)}
+.kbar i{width:12px;height:12px;border-radius:50%;background:#2fd27a;animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:90%;padding:10px 14px;border-radius:14px;font-size:15px}
+.m.u{align-self:flex-end;background:var(--line);color:var(--lineink)}
+.m.a{align-self:flex-start;background:var(--sign2)}
+.tool{font:13px DotGothic16,monospace;color:var(--led)}.tool b{font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
+.chips button{font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:transparent;border:2px solid var(--sign2);border-radius:99px;padding:7px 12px;min-height:40px;cursor:pointer}
+.chips button:hover{border-color:#fff}
+.ask{display:flex;gap:8px;padding:12px 16px 16px}
+.ask input{flex:1;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--sign2);background:rgba(0,0,0,.25);color:#fff}
+.ask button{font:inherit;font-weight:800;background:var(--led);color:#1b1200;border:0;border-radius:12px;padding:0 16px;min-height:44px;cursor:pointer}
+@media(max-width:920px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="stn" id="home" data-name="Home"><i class="dot"></i>
+  <div class="plate"><b>1</b><span><em>ಬೆಂಗಳೂರು · Bengaluru</em><strong>Prajwal Skanda S · AI Engineer</strong></span></div>
+  <div class="hero">
+    <div>
+      <h1>I build AI that people can trust.</h1>
+      <p class="sub">RAG, multi-agent systems and voice AI for banks, finance teams and QA. Now building the AI team at MS Clinical Research.</p>
+      <p>From backend work for Indian Railways, to robots and drones, to enterprise GenAI at CGI with seven awards, to a founding AI team today.</p>
+      <div class="me"><img src="ps-avatar.jpg" alt="Prajwal Skanda S" width="92" height="92"><div>Prajwal Skanda S<small>AI Engineer · MS Clinical Research</small></div></div>
+      <div class="cta"><a class="btn p" href="#work">Board the work line</a><a class="btn" id="mailbtn" href="#contact">Contact</a></div>
+      <div class="minimap" aria-label="Career line: L2M Rail, Birrd.in, CGI, MS Clinical Research">
+        <div class="ln"></div>
+        <div class="s" style="left:12%"><i></i>L2M Rail</div><div class="s" style="left:37%"><i></i>Birrd.in</div><div class="s" style="left:62%"><i></i>CGI</div><div class="s" style="left:88%"><i></i>MS Clinical</div>
+        <div class="tr"></div>
+      </div>
+    </div>
+    <div class="kiosk" aria-label="Enquiry counter: ask about Prajwal's work">
+      <div class="kbar"><i></i><b>Enquiry counter</b><small>AGENT ONLINE</small></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask" id="form"><input id="q" placeholder="Ask anything about my work…" aria-label="Your question" autocomplete="off"><button>Ask</button></form>
+    </div>
+  </div>
+</section>
+
+<style>
+.board{background:#0b0d10;border-radius:16px;padding:18px 20px;border:6px solid #23262c}
+.board h3{font:26px/1 DotGothic16,monospace;color:var(--led);margin-bottom:10px;font-weight:400;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.board h3 small{font-size:16px;color:#a87612}
+.board table{width:100%;border-collapse:collapse;font:17px/1.4 DotGothic16,monospace;color:var(--led)}
+.board th{font-weight:400;text-align:left;color:#a87612;font-size:13px;padding:4px 8px}
+.board td{padding:8px;border-top:1px dashed #3a2c0c;vertical-align:top}
+.board td:last-child{text-align:right;white-space:nowrap}
+.board .ok{color:#38e07b}
+.stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px;margin-top:30px}
+.story{border-left:8px solid var(--alt);padding:2px 0 2px 18px}
+.story h3{font-size:22px;margin-bottom:8px;line-height:1.15}
+.story p{margin:0}
+.story small{display:block;margin-top:8px;color:var(--mute);font-weight:700;font-size:13.5px}
+@media(max-width:760px){.stories{grid-template-columns:minmax(0,1fr)}.board table{font-size:14px}.board td:nth-child(1){white-space:nowrap}}
+</style>
+<section class="stn" id="stories" data-name="Stories"><i class="dot"></i>
+  <div class="plate"><b>2</b><span><em>Platform 2</em><strong>Stories from the line</strong></span></div>
+  <h2 class="sec-h">How I work, in four stops.</h2>
+  <div class="stories" id="storylist"></div>
+</section>
+
+<style>
+.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;align-items:start;background:var(--sign);color:#fff;border-radius:22px;padding:clamp(22px,3vw,40px)}
+.case .kick{display:inline-block;background:var(--alt);color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px;margin-bottom:12px}
+.case h3{font-size:clamp(38px,4.6vw,60px)}
+.case .one{display:flex;align-items:baseline;gap:12px;margin:16px 0}
+.case .one b{font-size:clamp(50px,5.4vw,74px);font-weight:900;color:var(--led);line-height:1}
+.case p{margin:0 0 12px;color:#d7dcea}
+.case p strong{color:#fff}
+.poster{display:block;aspect-ratio:16/9;border-radius:16px;background:linear-gradient(150deg,var(--line),var(--sign2));color:#fff;text-decoration:none;position:relative;overflow:hidden}
+.poster b{position:absolute;left:20px;top:18px;font-size:clamp(24px,2.6vw,34px);font-weight:900}
+.poster i{position:absolute;bottom:18px;left:18px;width:58px;height:58px;border-radius:50%;background:var(--led);display:grid;place-items:center;color:#1b1200;font-style:normal;font-size:22px;transition:transform .2s}
+.poster:hover i{transform:scale(1.08)}
+.poster small{position:absolute;bottom:34px;left:90px;font-weight:800}
+.stops{list-style:none;margin:16px 0 0;padding:0 0 0 22px;border-left:6px solid var(--led)}
+.stops li{position:relative;padding:3px 0 9px;color:#fff;font-weight:600}
+.stops li::before{content:"";position:absolute;left:-33px;top:7px;width:16px;height:16px;border-radius:50%;background:var(--sign);border:4px solid var(--led)}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding:0;list-style:none}
+.chiprow li{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.case .chiprow li{background:var(--sign2);color:#fff}
+.pj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:34px}
+.pjc{padding:22px 0;border-top:3px solid var(--ink);display:flex;flex-direction:column;gap:8px}
+.pjc .tag{font-size:13px;font-weight:800;color:var(--mute)}
+.pjc h3{font-size:clamp(24px,2.4vw,30px)}
+.pjc .one{font-weight:900;font-size:18px;color:var(--line)}
+[data-pal=yellow] .pjc .one{color:#8a6a00}
+.pjc p{margin:0}
+.pjc .lk{display:flex;gap:16px;flex-wrap:wrap}
+.pjc .lk a{font-weight:800;text-decoration-color:var(--line);text-decoration-thickness:3px;text-underline-offset:4px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;margin-top:30px;padding:0;list-style:none}
+.mini li{padding-left:18px;border-left:4px solid var(--alt)}
+.mini b{display:block}.mini span{color:var(--mute);font-size:14.5px}
+.mini a{text-decoration:none}.mini a:hover b{text-decoration:underline}
+.sub-h{font-size:22px;margin-top:40px}
+@media(max-width:920px){.case,.pj{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.mini{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="stn" id="work" data-name="Work"><i class="dot"></i>
+  <div class="plate"><b>3</b><span><em>Interchange</em><strong>Things I've built</strong></span></div>
+  <div class="case" id="flag"></div>
+  <div class="pj" id="pj"></div>
+  <h3 class="sub-h">More on this line</h3>
+  <ul class="mini" id="more"></ul>
+  <h3 class="sub-h">Client work, between CGI and MS Clinical Research</h3>
+  <ul class="mini" id="client"></ul>
+</section>
+
+<style>
+.imp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:34px}
+.imp div{background:#0b0d10;border-radius:14px;padding:14px 16px;border:4px solid #23262c}
+.imp b{display:block;font:24px/1.1 DotGothic16,monospace;color:var(--led)}
+.imp span{display:block;color:#e9e3d0;font-size:14px;margin-top:6px;font-weight:600}
+.imp small{display:block;color:#a87612;font-size:12.5px;margin-top:2px}
+.roles{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.rl{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 28px;padding:22px 0;border-top:3px solid var(--ink)}
+.rl .w{font-weight:800}.rl .w small{display:block;color:var(--mute);font-weight:700}
+.rl h3{font-size:clamp(22px,2.2vw,28px)}.rl h3 span{display:block;font-size:16px;font-weight:700;color:var(--mute);margin-top:6px;letter-spacing:0}
+.rl ul{margin:12px 0 0;padding-left:20px}.rl li{margin:4px 0}
+.rl li::marker{color:var(--line)}
+.rl.now h3::before{content:"NOW";font:12px DotGothic16,monospace;background:var(--line);color:var(--lineink);padding:3px 7px;border-radius:4px;margin-right:10px;vertical-align:middle}
+.aw{margin-top:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.aw div{padding:14px 16px;border-radius:14px;background:var(--soft);border-left:6px solid var(--led)}
+.aw div:first-child{background:var(--sign);color:#fff;border-left-color:#d4a017}
+.aw b{display:block}.aw small{display:block;color:var(--mute);font-weight:700}.aw div:first-child small{color:#c9cfe6}
+.aw span{font-size:14px}
+@media(max-width:920px){.imp{grid-template-columns:repeat(2,minmax(0,1fr))}.aw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.rl{grid-template-columns:minmax(0,1fr)}.aw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.imp{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="stn" id="career" data-name="Career"><i class="dot"></i>
+  <div class="plate"><b>4</b><span><em>Main line</em><strong>Career, newest first</strong></span></div>
+  <div class="imp" id="imp" aria-label="Results at CGI"></div>
+  <ol class="roles" id="roles"></ol>
+  <h3 class="sub-h">Seven awards and recognitions at CGI</h3>
+  <div class="aw" id="aw"></div>
+</section>
+
+<style>
+.tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 48px}
+.mods{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mods a{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--soft);text-decoration:none;font-weight:700;min-height:44px}
+.mods a:hover{background:var(--line);color:var(--lineink)}
+.mods a i{font:14px DotGothic16,monospace;font-style:normal;color:var(--mute);width:22px}
+.mods a:hover i{color:inherit}
+.tg p{margin:0 0 14px}
+@media(max-width:920px){.tg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.mods{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="stn" id="teaching" data-name="Teaching"><i class="dot"></i>
+  <div class="plate"><b>5</b><span><em>Side line</em><strong>Teaching and sharing</strong></span></div>
+  <div class="tg">
+    <div>
+      <h2 class="sec-h">A free AI engineering course, and a college I keep going back to.</h2>
+      <p>I taught a full 10-module course at Learn More Technologies and published all of it free: videos on YouTube, notes on Notion, and a runnable Colab lab for every module.</p>
+      <p>I also run hands-on GenAI training for engineering teams, shaped around the tools they already use.</p>
+      <div class="cta" id="tcta"></div>
+    </div>
+    <ul class="mods" id="mods"></ul>
+  </div>
+  <h3 class="sub-h">Back at Sai Vidya Institute of Technology</h3>
+  <ul class="mini" id="svit"></ul>
+</section>
+
+<section class="stn" id="next" data-name="Next stops"><i class="dot"></i>
+  <div class="plate"><b>6</b><span><em>Coming up</em><strong>Next stops</strong></span></div>
+  <div class="board"><h3>NEXT DEPARTURES <small id="clock"></small></h3>
+    <table><thead><tr><th>When</th><th>Destination</th><th>Status</th></tr></thead><tbody id="dep"></tbody></table></div>
+  <h3 class="sub-h">Off the clock</h3>
+  <ul class="mini" id="life"></ul>
+</section>
+
+<style>
+.term{background:var(--sign);color:#fff;border-radius:22px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 48px;align-items:center}
+.term h2{font-size:clamp(36px,5vw,64px)}
+.term p{color:#c9cfe6;margin:14px 0 0}
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cl a{display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--sign2);border-radius:14px;text-decoration:none;font-weight:800;transition:border-color .2s,transform .2s}
+.cl a:hover{border-color:#fff;transform:translateX(4px)}
+.cl a span{margin-left:auto;font-weight:600;font-size:14px;color:#c9cfe6;overflow-wrap:anywhere;text-align:right}
+.cl i{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;color:var(--mute);font-size:14px;padding:26px 0 10px}
+@media(max-width:860px){.term{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="stn" id="contact" data-name="Contact"><i class="dot"></i>
+  <div class="plate"><b>7</b><span><em>ಕೊನೆಯ ನಿಲ್ದಾಣ · Terminus</em><strong>Contact</strong></span></div>
+  <div class="term">
+    <div><h2>Let's build something people can trust.</h2><p>Collaborations, GenAI training for your team, talks, or just a conversation about agents.</p></div>
+    <ul class="cl" id="cl"></ul>
+  </div>
+  <div class="foot"><span>Prajwal Skanda S · Bengaluru</span><span>A metro line of a career. Built by hand, with AI in the loop.</span></div>
+</section>
+</div></main>
+
+<style>
+.nsb{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0b0d10;color:var(--led);border-top:4px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px);font:16px/1.2 DotGothic16,monospace;min-height:54px}
+.nsb .lbl{color:#a87612;white-space:nowrap}
+.nsb .kn{font:700 13px "Noto Sans Kannada",sans-serif;color:#a87612;white-space:nowrap}
+.nsb .st{color:var(--led);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.nsb .st.flip{animation:flip .5s}
+@keyframes flip{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+.nsb .pg{margin-left:auto;display:flex;gap:4px}
+.nsb .pg i{width:10px;height:10px;border-radius:50%;border:2px solid #5a4410}
+.nsb .pg i.on{background:var(--led);border-color:var(--led)}
+@media(max-width:640px){.nsb{font-size:14px;gap:8px}.nsb .kn,.nsb .pg{display:none}}
+.palbox{position:fixed;right:max(2vw,12px);bottom:70px;z-index:30}
+@media(max-width:640px){.paltog{padding:8px 12px!important;font-size:13px!important;min-height:40px!important}}
+.paltog{font:800 14px Figtree,sans-serif;background:var(--line);color:var(--lineink);border:3px solid var(--sign);border-radius:99px;padding:10px 16px;min-height:44px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.palmenu{position:absolute;right:0;bottom:56px;background:var(--bg);color:var(--ink);border:2px solid var(--rule);border-radius:16px;padding:8px;display:grid;gap:2px;width:210px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.palmenu[hidden]{display:none}
+.palmenu button{display:flex;align-items:center;gap:6px;font:700 14.5px Figtree,sans-serif;color:inherit;background:none;border:0;border-radius:10px;padding:8px 10px;min-height:44px;cursor:pointer;text-align:left}
+.palmenu button:hover,.palmenu button[aria-pressed=true]{background:var(--soft)}
+.palmenu i{width:16px;height:16px;border-radius:50%;flex:none}
+.palmenu span{margin-left:6px}
+</style>
+<div class="nsb" role="status" aria-live="polite"><span class="lbl">NOW</span><span class="st" id="nowst">Home</span><span class="lbl">›› NEXT STOP</span><span class="kn">ಮುಂದಿನ ನಿಲ್ದಾಣ</span><span class="st" id="nextst">Stories</span><span class="pg" id="pg"></span></div>
+
+<script src="data.js"></script>
+<script src="chat.js"></script>
+<script src="palette.js"></script>
+<script>
+{
+const P=window.PS,esc=P.esc,$=id=>document.getElementById(id);
+const stations=[...document.querySelectorAll('.stn')];
+$('nav').innerHTML=stations.slice(1).map((s,i)=>`<a href="#${s.id}"><b>${i+2}</b><span>${esc(s.dataset.name)}</span></a>`).join('');
+$('storylist').innerHTML=P.stories.map(s=>`<div class="story"><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><small>${esc(s.s)}</small></div>`).join('');
+const f=P.flagship;
+$('flag').innerHTML=`<div><span class="kick">${esc(f.kick)}</span><h3>${esc(f.t)}</h3><div class="one"><b>${esc(f.big)}</b><span>${esc(f.bigl)}</span></div><p><strong>The problem.</strong> ${esc(f.problem)}</p><p><strong>What we built.</strong> ${esc(f.built)}</p><p><strong>My part.</strong> ${esc(f.part)}</p><ul class="chiprow">${f.stack.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><a class="poster" href="${esc(f.video)}" target="_blank" rel="noopener"><b>${esc(f.t)}</b><i>▶</i><small>Watch the 1:54 demo</small></a><ol class="stops">${f.stops.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
+$('pj').innerHTML=P.projects.map(p=>`<article class="pjc"><span class="tag">${esc(p.k)}</span><h3>${esc(p.t)}</h3><span class="one">${esc(p.one)}</span><p>${esc(p.d)}</p><ul class="chiprow">${p.stack.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.links.length?`<div class="lk">${p.links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</div>`:''}</article>`).join('');
+$('more').innerHTML=P.more.map(([t,d,u])=>`<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)} ↗</b></a>`:`<b>${esc(t)}</b>`}<span>${esc(d)}</span></li>`).join('');
+$('client').innerHTML=P.client.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('');
+$('imp').innerHTML=P.impact.map(i=>`<div><b>${esc(i.v)}</b><span>${esc(i.l)}</span><small>${esc(i.c)}</small></div>`).join('');
+$('roles').innerHTML=P.roles.map((r,i)=>`<li class="rl${i===0?' now':''}"><div class="w">${esc(r.when)}<small>${esc(r.dur)}</small></div><div><h3>${esc(r.org)}<span>${esc(r.title)}</span></h3><ul>${r.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></li>`).join('');
+$('aw').innerHTML=P.awards.map(([t,d,w])=>`<div><b>${esc(t)}</b><small>${esc(d)}</small><span>${esc(w)}</span></div>`).join('');
+$('mods').innerHTML=P.modules.map(([m,v],i)=>`<li><a href="https://youtu.be/${esc(v)}" target="_blank" rel="noopener"><i>${String(i+1).padStart(2,'0')}</i>${esc(m)}</a></li>`).join('');
+$('tcta').innerHTML=`<a class="btn p" href="${esc(P.links.youtube)}" target="_blank" rel="noopener">Watch on YouTube</a><a class="btn" href="${esc(P.links.notes)}" target="_blank" rel="noopener">Notes</a><a class="btn" href="${esc(P.links.course)}" target="_blank" rel="noopener">Code</a>`;
+$('svit').innerHTML=P.svit.map(([t,d,x])=>`<li><b>${esc(t)}</b><span>${esc(d)} · ${esc(x)}</span></li>`).join('');
+$('dep').innerHTML=P.next.map(([t,d,s])=>`<tr><td>${esc(d.toUpperCase())}</td><td>${esc(t)}</td><td class="${s==='confirmed'?'ok':''}">${esc(s.toUpperCase())}</td></tr>`).join('');
+$('life').innerHTML=P.life.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('');
+$('cl').innerHTML=[['Email',P.email,'mailto:'+P.email],['LinkedIn','in/prajwalskandas',P.links.linkedin],['GitHub','prajwalskandas31-sudo',P.links.github],['YouTube','@TechWithPrajwalAI',P.links.youtube]].map(([l,v,u])=>`<li><a href="${esc(u)}" ${u.startsWith('http')?'target="_blank" rel="noopener"':''}><i></i>${esc(l)}<span>${esc(v)}</span></a></li>`).join('');
+const tick=()=>{const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST'};tick();const clk=setInterval(tick,30000);
+PSAgent.mount({msgs:$('msgs'),chips:$('chips'),form:$('form'),input:$('q'),tool:'▸'});
+PSPalette([
+ {id:'purple',name:'Purple Line',sw:['#7a2a91','#0f1b3d']},
+ {id:'green',name:'Green Line',sw:['#0a9a4a','#0c2a1c']},
+ {id:'yellow',name:'Yellow Line',sw:['#f2b705','#1d1d1f']},
+ {id:'pink',name:'Pink Line',sw:['#e0458b','#2a0f22']},
+ {id:'blue',name:'Blue Line',sw:['#0b5fd6','#0a1a33']},
+ {id:'night',name:'Night service',sw:['#a35bd1','#0d1117']}],'purple');
+/* train + next stop */
+const route=$('route'),train=$('train'),nowst=$('nowst'),nextst=$('nextst'),pg=$('pg');
+pg.innerHTML=stations.map(()=>'<i></i>').join('');
+let cur=-1,raf=0;
+const upd=()=>{raf=0;
+ const r=route.getBoundingClientRect(),vh=innerHeight,th=train.getBoundingClientRect().height||72;
+ const p=Math.min(1,Math.max(0,(vh*.45-r.top)/(r.height-vh*.2)));
+ train.style.transform=`translateY(${Math.round(p*(r.height-th))}px)`;
+ let idx=0;stations.forEach((s,i)=>{if(s.getBoundingClientRect().top<vh*.5)idx=i});
+ if(idx!==cur){cur=idx;
+  stations.forEach((s,i)=>{s.classList.toggle('passed',i<idx);s.classList.toggle('here',i===idx)});
+  [...pg.children].forEach((d,i)=>d.classList.toggle('on',i<=idx));
+  nowst.textContent=stations[idx].dataset.name;
+  nextst.textContent=idx<stations.length-1?stations[idx+1].dataset.name:'End of line. Thank you!';
+  [nowst,nextst].forEach(e=>{e.classList.remove('flip');void e.offsetWidth;e.classList.add('flip')});
+ }};
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
+addEventListener('resize',upd);upd();
+}
+</script>
+</body>
+</html>
