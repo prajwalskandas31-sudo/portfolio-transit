@@ -53,13 +53,15 @@ a{color:inherit}
 .intro .en{font:900 clamp(30px,5vw,64px)/1 Figtree,sans-serif;letter-spacing:-.02em;margin-top:6px;opacity:0;animation:rise .6s 1.3s ease-out forwards}
 .intro .wl{font:clamp(16px,2vw,22px)/1.3 DotGothic16,monospace;color:var(--led);margin-top:18px;opacity:0;animation:rise .6s 1.8s ease-out forwards}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.intro .skip{position:absolute;right:18px;bottom:18px;z-index:4;font:700 14px Figtree,sans-serif;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.4);border-radius:99px;padding:8px 16px;min-height:42px;cursor:pointer}
+.intro .ibtns{position:absolute;left:0;right:0;bottom:22px;z-index:4;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 16px}
+.intro .snd1{font:800 15px Figtree,sans-serif;color:var(--lineink);background:var(--line);border:0;border-radius:99px;padding:10px 20px;min-height:46px;cursor:pointer}
+.intro .skip{position:static!important;font:700 14px Figtree,sans-serif;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.4);border-radius:99px;padding:8px 16px;min-height:42px;cursor:pointer}
 </style>
 <div class="intro" id="intro" role="dialog" aria-label="Welcome">
   <div class="dl"></div><div class="dr"></div>
   <div class="in"><div class="kn">ನಮಸ್ಕಾರ</div><div class="en">Namaskara!</div><div class="wl">Welcome aboard Skanda's line · doors opening</div></div>
   <div class="rail"></div><div class="itr"></div>
-  <button class="skip" id="skip" type="button">Skip</button>
+  <div class="ibtns"><button class="snd1" id="introsnd" type="button">Board with sound</button><button class="skip" id="skip" type="button">Skip</button></div>
 </div>
 
 <style>
@@ -70,12 +72,16 @@ a{color:inherit}
 .top nav{display:flex;gap:6px;flex-wrap:wrap}
 .top nav a{text-decoration:none;font-weight:700;font-size:14px;padding:7px 12px 7px 8px;border-radius:99px;border:2px solid var(--sign2);display:inline-flex;align-items:center;gap:6px}
 .top nav a:hover{border-color:#fff}
+.sndt{display:inline-flex;align-items:center;gap:6px;font:800 14px Figtree,sans-serif;color:#fff;background:transparent;border:2px solid var(--sign2);border-radius:99px;padding:7px 12px;min-height:40px;cursor:pointer}
+.sndt[aria-pressed=true]{background:var(--line);border-color:var(--line);color:var(--lineink)}
+.sndt #sndw{display:none}.sndt[aria-pressed=true] #sndw{display:inline}.sndt[aria-pressed=true] #sndx{display:none}
+@media(max-width:640px){.sndt span{display:none}}
 .top nav b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--lineink);font-size:11px}
 @media(max-width:640px){.top nav a span{display:none}.top nav a{padding:7px}}
 </style>
 <header class="top"><div class="wrap">
   <a class="lg" href="#home"><i></i>Prajwal Skanda S</a>
-  <nav aria-label="Stations" id="nav"></nav>
+  <nav aria-label="Stations" id="nav"></nav><button class="sndt" id="sndt" type="button" aria-pressed="false" aria-label="Metro sounds off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sndw" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="sndx" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
 </div></header>
 
 <style>
@@ -374,6 +380,22 @@ $('life').innerHTML=P.life.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</sp
 $('cl').innerHTML=[['Email',P.email,'mailto:'+P.email],['LinkedIn','in/prajwalskandas',P.links.linkedin],['GitHub','prajwalskandas31-sudo',P.links.github],['YouTube','@TechWithPrajwalAI',P.links.youtube]].map(([l,v,u])=>`<li><a href="${esc(u)}" ${u.startsWith('http')?'target="_blank" rel="noopener"':''}><i></i>${esc(l)}<span>${esc(v)}</span></a></li>`).join('');
 const tick=()=>{const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST'};tick();const clk=setInterval(tick,30000);
 PSAgent.mount({msgs:$('msgs'),chips:$('chips'),form:$('form'),input:$('q'),tool:'▸'});
+/* sound: synthesised chimes and whoosh, plus browser speech; off until the visitor turns it on */
+const SND=(()=>{let ctx=null,on=false;
+ try{on=localStorage.getItem('ps-snd')==='1'}catch(e){}
+ const ac=()=>{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C()}if(ctx.state==='suspended')ctx.resume();return ctx};
+ const tone=(f,t0,d,v=.18)=>{const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,c.currentTime+t0);g.gain.linearRampToValueAtTime(v,c.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t0+d);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d+.05)};
+ const chime=()=>{if(!on)return;tone(784,0,.9);tone(659,.32,.9);tone(523,.64,1.3)};
+ const ding=()=>{if(!on)return;tone(988,0,.5,.12);tone(784,.18,.7,.12)};
+ const whoosh=()=>{if(!on)return;const c=ac();if(!c)return;const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const src=c.createBufferSource();src.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(200,c.currentTime);f.frequency.exponentialRampToValueAtTime(1600,c.currentTime+.9);f.frequency.exponentialRampToValueAtTime(300,c.currentTime+1.9);const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.35,c.currentTime+.8);g.gain.linearRampToValueAtTime(0,c.currentTime+1.95);src.connect(f).connect(g).connect(c.destination);src.start()};
+ let lastSay=0;
+ const say=(t,force)=>{if(!on||!('speechSynthesis' in window))return;const now=Date.now();if(!force&&now-lastSay<2500)return;lastSay=now;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/en-IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;u.rate=.95;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),900)};
+ const btn=document.getElementById('sndt');
+ const paint=()=>{btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label','Metro sounds '+(on?'on':'off'))};
+ const set=v=>{on=v;try{localStorage.setItem('ps-snd',v?'1':'0')}catch(e){}paint();if(v){ac();chime()}else if('speechSynthesis' in window)speechSynthesis.cancel()};
+ btn.addEventListener('click',()=>set(!on));paint();
+ return {chime,ding,whoosh,say,set,get on(){return on}};
+})();
 /* metro lines: each line is a route through Prajwal's story */
 const LINES=[
  {id:'purple',name:'Purple Line',kn:'ನೇರಳೆ ಮಾರ್ಗ',tag:'Career',sec:'career',sw:'#7a2a91',stops:P.roles.slice(0,4).slice().reverse().map(r=>r.org.replace(' (Lab To Market Innovations)','').replace(', Bengaluru',''))},
@@ -417,6 +439,7 @@ const setLine=(id,first)=>{
  document.querySelectorAll('[data-line]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.line===L.id));
  const bd=$('board');bd.textContent='Board the '+L.tag.replace(' · dark','')+' line';bd.setAttribute('href','#'+L.sec);
  drawMap(L);reorder(L);
+ if(!first){SND.whoosh();SND.say('Welcome to the '+L.name+'. This line takes you through '+L.tag.replace(' · dark','')+'.',true)}
  $('lineann').textContent=L.name.toUpperCase()+' · '+L.tag.toUpperCase();
  try{localStorage.setItem('ps-line',L.id)}catch(e){}
 };
@@ -439,9 +462,10 @@ const upd=()=>{raf=0;
  const p=Math.min(1,Math.max(0,(vh*.45-r.top)/(r.height-vh*.2)));
  train.style.transform=`translateY(${Math.round(p*(r.height-th))}px)`;
  let idx=0;stations.forEach((s,i)=>{if(s.getBoundingClientRect().top<vh*.5)idx=i});
- if(idx!==cur){cur=idx;
+ if(idx!==cur){const prev=cur;cur=idx;
   stations.forEach((s,i)=>{s.classList.toggle('passed',i<idx);s.classList.toggle('here',i===idx)});
   [...pg.children].forEach((d,i)=>d.classList.toggle('on',i<=idx));
+  if(prev>-1&&SND.on&&idx>0){SND.ding();SND.say('Next station: '+(idx<stations.length-1?stations[idx+1].dataset.name:'end of the line')+'.')}
   nowst.textContent=stations[idx].dataset.name;
   nextst.textContent=idx<stations.length-1?stations[idx+1].dataset.name:'End of line. Thank you!';
   [nowst,nextst].forEach(e=>{e.classList.remove('flip');void e.offsetWidth;e.classList.add('flip')});
@@ -452,8 +476,9 @@ let saved=null;try{saved=localStorage.getItem('ps-line')}catch(e){}
 setLine(LINES.some(l=>l.id===saved)?saved:'purple',true);
 /* opening */
 const intro=$('intro');let introDone=false;const endIntro=()=>{if(introDone)return;introDone=true;intro.classList.add('go');setTimeout(()=>intro.classList.add('done'),950)};
-$('skip').addEventListener('click',endIntro);intro.addEventListener('click',endIntro);addEventListener('keydown',endIntro,{once:true});
-setTimeout(endIntro,reduceM?300:3300);
+$('introsnd').addEventListener('click',e=>{e.stopPropagation();SND.set(true);SND.whoosh();SND.say('Namaskara! Welcome aboard Skanda\'s line. Doors opening.',true);setTimeout(endIntro,600)});
+$('skip').addEventListener('click',e=>{e.stopPropagation();endIntro()});intro.addEventListener('click',endIntro);addEventListener('keydown',endIntro,{once:true});
+setTimeout(endIntro,reduceM?300:4200);
 }
 </script>
 </body>
