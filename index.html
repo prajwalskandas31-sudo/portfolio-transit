@@ -34,6 +34,33 @@ a{color:inherit}
 </style>
 </head>
 <body>
+<style>
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--sign);color:#fff;overflow:hidden}
+.intro.go .dl,.intro.go .dr{transform:translateX(var(--d))}
+.intro.done{display:none}
+.intro .dl,.intro .dr{position:absolute;top:0;bottom:0;width:50.5%;background:var(--sign);transition:transform .9s cubic-bezier(.7,0,.3,1);z-index:1}
+.intro .dl{left:0;--d:-100%}.intro .dr{right:0;--d:100%}.intro.go .dl{border-right:4px solid var(--line)}.intro.go .dr{border-left:4px solid var(--line)}
+.intro .in{position:relative;z-index:2;text-align:center;padding:0 20px;transition:opacity .4s}
+.intro.go .in{opacity:0}
+.intro .rail{position:absolute;left:0;right:0;top:calc(50% + 170px);height:10px;background:var(--line);z-index:2;transition:opacity .4s}
+.intro.go .rail{opacity:0}
+.intro .itr{position:absolute;top:calc(50% + 159px);left:0;width:150px;height:32px;border-radius:16px 22px 22px 16px;background:#fff;z-index:3;animation:arrive 1.4s cubic-bezier(.2,.7,.2,1) forwards;transition:opacity .4s}
+.intro .itr::before{content:"";position:absolute;inset:6px 30px 6px 10px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--sign) 0 16px,transparent 16px 22px)}
+.intro .itr::after{content:"";position:absolute;right:8px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--led)}
+.intro.go .itr{opacity:0}
+@keyframes arrive{from{transform:translateX(-200px)}to{transform:translateX(calc(50vw - 75px))}}
+.intro .kn{font:700 clamp(40px,8vw,96px)/1.1 "Noto Sans Kannada",sans-serif;opacity:0;animation:rise .6s .9s ease-out forwards}
+.intro .en{font:900 clamp(30px,5vw,64px)/1 Figtree,sans-serif;letter-spacing:-.02em;margin-top:6px;opacity:0;animation:rise .6s 1.3s ease-out forwards}
+.intro .wl{font:clamp(16px,2vw,22px)/1.3 DotGothic16,monospace;color:var(--led);margin-top:18px;opacity:0;animation:rise .6s 1.8s ease-out forwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.intro .skip{position:absolute;right:18px;bottom:18px;z-index:4;font:700 14px Figtree,sans-serif;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.4);border-radius:99px;padding:8px 16px;min-height:42px;cursor:pointer}
+</style>
+<div class="intro" id="intro" role="dialog" aria-label="Welcome">
+  <div class="dl"></div><div class="dr"></div>
+  <div class="in"><div class="kn">ನಮಸ್ಕಾರ</div><div class="en">Namaskara!</div><div class="wl">Welcome aboard Skanda's line · doors opening</div></div>
+  <div class="rail"></div><div class="itr"></div>
+  <button class="skip" id="skip" type="button">Skip</button>
+</div>
 
 <style>
 .top{background:var(--sign);color:#fff;position:relative;z-index:5}
@@ -81,14 +108,28 @@ a{color:inherit}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;font-weight:800;text-decoration:none;border:2.5px solid var(--ink)}
 .btn.p{background:var(--line);border-color:var(--line);color:var(--lineink)}
-.minimap{margin-top:30px;position:relative;height:86px;overflow:hidden}
-.minimap .ln{position:absolute;left:0;right:0;top:34px;height:10px;border-radius:5px;background:var(--line)}
-.minimap .s{position:absolute;top:28px;transform:translateX(-50%);text-align:center;font-size:12.5px;font-weight:800;white-space:nowrap}
-.minimap .s i{display:block;margin:0 auto 6px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--sign)}
-.minimap .s:last-of-type i{border-color:var(--line);background:var(--sign)}
-.minimap .tr{position:absolute;top:30px;left:0;width:64px;height:18px;border-radius:9px;background:var(--sign);animation:ride 9s cubic-bezier(.6,0,.4,1) infinite}
+.lineboard{margin-top:28px;border:2px solid var(--rule);border-radius:16px;padding:14px 16px 6px;background:var(--soft)}
+.lbh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lname{font-weight:900;font-size:18px;color:var(--ink)}
+.lkn{font:700 14px "Noto Sans Kannada",sans-serif;color:var(--mute)}
+.ltag{margin-left:auto;font:13px DotGothic16,monospace;background:var(--sign);color:var(--led);padding:3px 8px;border-radius:5px}
+.lines{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.lines button{display:inline-flex;align-items:center;gap:7px;font:700 13.5px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:99px;padding:6px 12px 6px 7px;min-height:40px;cursor:pointer}
+.lines button i{width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--rule)}
+.lines button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.minimap{position:relative;height:118px;overflow:hidden}
+.minimap .ln{position:absolute;left:10px;right:10px;top:54px;height:10px;border-radius:5px;background:var(--line);transform-origin:left;animation:draw .7s ease-out}
+@keyframes draw{from{transform:scaleX(0)}}
+.minimap .s{position:absolute;top:48px;transform:translateX(-50%);width:96px;animation:pop .4s ease-out backwards}
+.minimap .s a{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12px;font-weight:800;line-height:1.15;text-decoration:none;gap:5px}
+.minimap .s:nth-child(odd){top:auto;bottom:48px}
+.minimap .s:nth-child(odd) a{flex-direction:column-reverse}
+@keyframes pop{from{opacity:0}}
+.minimap .s i{display:block;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--sign);transition:background .3s;flex:none}
+.minimap .s.at i{background:var(--line)}
+.minimap .tr{position:absolute;top:50px;left:0;width:58px;height:18px;border-radius:9px;background:var(--sign);z-index:2}
 .minimap .tr::before{content:"";position:absolute;inset:3px 6px;border-radius:6px;background:repeating-linear-gradient(90deg,#dfe8ff 0 8px,transparent 8px 12px)}
-@keyframes ride{0%{transform:translateX(-70px)}20%{transform:translateX(calc(12% - 32px))}30%{transform:translateX(calc(12% - 32px))}45%{transform:translateX(calc(37% - 32px))}55%{transform:translateX(calc(37% - 32px))}70%{transform:translateX(calc(62% - 32px))}80%{transform:translateX(calc(62% - 32px))}100%{transform:translateX(calc(100% + 70px))}}
+@media(max-width:520px){.minimap .s{width:70px}.minimap .s a{font-size:10.5px}}
 .kiosk{background:var(--sign);color:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;height:min(580px,80vh);min-height:460px}
 .kbar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--sign2)}
 .kbar b{font-size:15px}.kbar small{margin-left:auto;font:13px DotGothic16,monospace;color:var(--led)}
@@ -115,11 +156,11 @@ a{color:inherit}
       <p class="sub">RAG, multi-agent systems and voice AI for banks, finance teams and QA. Now building the AI team at MS Clinical Research.</p>
       <p>From backend work for Indian Railways, to robots and drones, to enterprise GenAI at CGI with seven awards, to a founding AI team today.</p>
       <div class="me"><img src="ps-avatar.jpg" alt="Prajwal Skanda S" width="92" height="92"><div>Prajwal Skanda S<small>AI Engineer · MS Clinical Research</small></div></div>
-      <div class="cta"><a class="btn p" href="#work">Board the work line</a><a class="btn" id="mailbtn" href="#contact">Contact</a></div>
-      <div class="minimap" aria-label="Career line: L2M Rail, Birrd.in, CGI, MS Clinical Research">
-        <div class="ln"></div>
-        <div class="s" style="left:12%"><i></i>L2M Rail</div><div class="s" style="left:37%"><i></i>Birrd.in</div><div class="s" style="left:62%"><i></i>CGI</div><div class="s" style="left:88%"><i></i>MS Clinical</div>
-        <div class="tr"></div>
+      <div class="cta"><a class="btn p" id="board" href="#career">Board the Career line</a><a class="btn" id="mailbtn" href="#contact">Contact</a></div>
+      <div class="lineboard">
+        <div class="lbh"><span class="lname" id="lname">Purple Line</span><span class="lkn" id="lkn">ನೇರಳೆ ಮಾರ್ಗ</span><span class="ltag" id="ltag">Career</span></div>
+        <div class="lines" id="linepick" role="group" aria-label="Choose a metro line"></div>
+        <div class="minimap" id="mm" aria-live="polite"></div>
       </div>
     </div>
     <div class="kiosk" aria-label="Enquiry counter: ask about Prajwal's work">
@@ -288,6 +329,7 @@ a{color:inherit}
 <style>
 .nsb{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0b0d10;color:var(--led);border-top:4px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px);font:16px/1.2 DotGothic16,monospace;min-height:54px}
 .nsb .lbl{color:#a87612;white-space:nowrap}
+.nsb .lann{background:var(--line);color:var(--lineink);padding:3px 8px;border-radius:4px}
 .nsb .kn{font:700 13px "Noto Sans Kannada",sans-serif;color:#a87612;white-space:nowrap}
 .nsb .st{color:var(--led);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
 .nsb .st.flip{animation:flip .5s}
@@ -306,11 +348,10 @@ a{color:inherit}
 .palmenu i{width:16px;height:16px;border-radius:50%;flex:none}
 .palmenu span{margin-left:6px}
 </style>
-<div class="nsb" role="status" aria-live="polite"><span class="lbl">NOW</span><span class="st" id="nowst">Home</span><span class="lbl">›› NEXT STOP</span><span class="kn">ಮುಂದಿನ ನಿಲ್ದಾಣ</span><span class="st" id="nextst">Stories</span><span class="pg" id="pg"></span></div>
+<div class="nsb" role="status" aria-live="polite"><span class="lbl lann" id="lineann">PURPLE LINE</span><span class="lbl">NOW</span><span class="st" id="nowst">Home</span><span class="lbl">›› NEXT STOP</span><span class="kn">ಮುಂದಿನ ನಿಲ್ದಾಣ</span><span class="st" id="nextst">Stories</span><span class="pg" id="pg"></span></div>
 
 <script src="data.js"></script>
 <script src="chat.js"></script>
-<script src="palette.js"></script>
 <script>
 {
 const P=window.PS,esc=P.esc,$=id=>document.getElementById(id);
@@ -333,13 +374,62 @@ $('life').innerHTML=P.life.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</sp
 $('cl').innerHTML=[['Email',P.email,'mailto:'+P.email],['LinkedIn','in/prajwalskandas',P.links.linkedin],['GitHub','prajwalskandas31-sudo',P.links.github],['YouTube','@TechWithPrajwalAI',P.links.youtube]].map(([l,v,u])=>`<li><a href="${esc(u)}" ${u.startsWith('http')?'target="_blank" rel="noopener"':''}><i></i>${esc(l)}<span>${esc(v)}</span></a></li>`).join('');
 const tick=()=>{const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST'};tick();const clk=setInterval(tick,30000);
 PSAgent.mount({msgs:$('msgs'),chips:$('chips'),form:$('form'),input:$('q'),tool:'▸'});
-PSPalette([
- {id:'purple',name:'Purple Line',sw:['#7a2a91','#0f1b3d']},
- {id:'green',name:'Green Line',sw:['#0a9a4a','#0c2a1c']},
- {id:'yellow',name:'Yellow Line',sw:['#f2b705','#1d1d1f']},
- {id:'pink',name:'Pink Line',sw:['#e0458b','#2a0f22']},
- {id:'blue',name:'Blue Line',sw:['#0b5fd6','#0a1a33']},
- {id:'night',name:'Night service',sw:['#a35bd1','#0d1117']}],'purple');
+/* metro lines: each line is a route through Prajwal's story */
+const LINES=[
+ {id:'purple',name:'Purple Line',kn:'ನೇರಳೆ ಮಾರ್ಗ',tag:'Career',sec:'career',sw:'#7a2a91',stops:P.roles.slice(0,4).slice().reverse().map(r=>r.org.replace(' (Lab To Market Innovations)','').replace(', Bengaluru',''))},
+ {id:'green',name:'Green Line',kn:'ಹಸಿರು ಮಾರ್ಗ',tag:'Builds',sec:'work',sw:'#0a9a4a',stops:[P.flagship.t].concat(P.projects.map(p=>p.t.replace('Voice agent with a 3D avatar','3D voice agent').replace('AI document comparison','Doc compare').replace('AI lead generation engine','Lead engine')))},
+ {id:'yellow',name:'Yellow Line',kn:'ಹಳದಿ ಮಾರ್ಗ',tag:'Teaching',sec:'teaching',sw:'#f2b705',stops:['AI course','Snowflake workshop','Hackathon judge','Weekend with Alumni','Freshers talk']},
+ {id:'pink',name:'Pink Line',kn:'ಗುಲಾಬಿ ಮಾರ್ಗ',tag:'Awards',sec:'career',sw:'#e0458b',stops:['Value Creation 2025','Above & Beyond 2025','Bronze 2026','Value Creation 2026','Above & Beyond 2026','Gold 2026']},
+ {id:'blue',name:'Blue Line',kn:'ನೀಲಿ ಮಾರ್ಗ',tag:"What's next",sec:'next',sw:'#0b5fd6',stops:P.next.map(n=>n[0])},
+ {id:'night',name:'Night service',kn:'ರಾತ್ರಿ ಸೇವೆ',tag:'Career · dark',sec:'career',sw:'#0d1117',stops:P.roles.slice(0,4).slice().reverse().map(r=>r.org.replace(' (Lab To Market Innovations)','').replace(', Bengaluru',''))}];
+const reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mm=$('mm'),main=$('route'),home=$('home');
+const defaultOrder=[...document.querySelectorAll('.stn')].map(s=>s.id);
+let mmAnim=null;
+const drawMap=L=>{
+ const n=L.stops.length;
+ mm.innerHTML='<div class="ln"></div>'+L.stops.map((t,i)=>`<div class="s" style="left:${n>1?12+76*i/(n-1):50}%;animation-delay:${.08*i}s"><a href="#${L.sec}"><i></i>${esc(t)}</a></div>`).join('')+'<div class="tr" id="mtr"></div>';
+ const tr=$('mtr'),W=mm.clientWidth,xs=L.stops.map((_,i)=>W*(n>1?.12+.76*i/(n-1):.5)-29);
+ if(mmAnim)mmAnim.cancel();
+ if(reduceM){tr.style.transform=`translateX(${xs[n-1]}px)`;mm.querySelectorAll('.s').forEach(e=>e.classList.add('at'));return;}
+ const kf=[{transform:'translateX(-70px)',offset:0}];const seg=1/(n*2+1);
+ xs.forEach((x,i)=>{kf.push({transform:`translateX(${x}px)`,offset:seg*(2*i+1)});kf.push({transform:`translateX(${x}px)`,offset:seg*(2*i+2)})});
+ kf.push({transform:`translateX(${W+70}px)`,offset:1});
+ mmAnim=tr.animate(kf,{duration:1800*n,iterations:Infinity,easing:'ease-in-out'});
+ const dots=[...mm.querySelectorAll('.s')];
+ const tick=()=>{if(!mmAnim)return;const t=(mmAnim.currentTime%(1800*n))/(1800*n);const k=Math.floor(t/seg);dots.forEach((d,i)=>d.classList.toggle('at',k===2*i+1));requestAnimationFrame(tick)};tick();
+};
+const reorder=L=>{
+ const secs=defaultOrder.map(id=>document.getElementById(id));
+ const target=document.getElementById(L.sec);
+ const order=[home,target].concat(secs.filter(x=>x!==home&&x!==target&&x.id!=='contact'),[document.getElementById('contact')]);
+ const uniq=[...new Set(order)];
+ uniq.forEach(x=>main.appendChild(x));
+ uniq.forEach((x,i)=>{const b=x.querySelector('.plate b');if(b)b.textContent=i+1});
+ stations.splice(0,stations.length,...uniq);
+ $('nav').innerHTML=uniq.slice(1).map((x,i)=>`<a href="#${x.id}"><b>${i+2}</b><span>${esc(x.dataset.name)}</span></a>`).join('');
+ pg.innerHTML=uniq.map(()=>'<i></i>').join('');cur=-1;upd();
+};
+const setLine=(id,first)=>{
+ const L=LINES.find(l=>l.id===id)||LINES[0];
+ document.documentElement.setAttribute('data-pal',L.id);
+ $('lname').textContent=L.name;$('lkn').textContent=L.kn;$('ltag').textContent=L.tag;
+ document.querySelectorAll('[data-line]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.line===L.id));
+ const bd=$('board');bd.textContent='Board the '+L.tag.replace(' · dark','')+' line';bd.setAttribute('href','#'+L.sec);
+ drawMap(L);reorder(L);
+ $('lineann').textContent=L.name.toUpperCase()+' · '+L.tag.toUpperCase();
+ try{localStorage.setItem('ps-line',L.id)}catch(e){}
+};
+$('linepick').innerHTML=LINES.map(l=>`<button type="button" data-line="${l.id}"><i style="background:${l.sw}"></i>${esc(l.tag)}</button>`).join('');
+$('linepick').addEventListener('click',e=>{const b=e.target.closest('[data-line]');if(b)setLine(b.dataset.line)});
+/* floating line menu */
+const box=document.createElement('div');box.className='palbox';
+box.innerHTML=`<button class="paltog" type="button" aria-expanded="false" aria-controls="palmenu">Change line</button><div class="palmenu" id="palmenu" hidden>${LINES.map(l=>`<button type="button" data-line="${l.id}"><i style="background:${l.sw}"></i><span>${esc(l.name)} · ${esc(l.tag)}</span></button>`).join('')}</div>`;
+document.body.appendChild(box);
+const tog=box.querySelector('.paltog'),menu=box.querySelector('.palmenu');
+tog.addEventListener('click',()=>{const o=menu.hidden;menu.hidden=!o;tog.setAttribute('aria-expanded',o)});
+menu.addEventListener('click',e=>{const b=e.target.closest('[data-line]');if(b){setLine(b.dataset.line);menu.hidden=true;tog.setAttribute('aria-expanded',false)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;tog.setAttribute('aria-expanded',false)}});
 /* train + next stop */
 const route=$('route'),train=$('train'),nowst=$('nowst'),nextst=$('nextst'),pg=$('pg');
 pg.innerHTML=stations.map(()=>'<i></i>').join('');
@@ -357,7 +447,13 @@ const upd=()=>{raf=0;
   [nowst,nextst].forEach(e=>{e.classList.remove('flip');void e.offsetWidth;e.classList.add('flip')});
  }};
 addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
-addEventListener('resize',upd);upd();
+addEventListener('resize',()=>{upd();const id=document.documentElement.getAttribute('data-pal');drawMap(LINES.find(l=>l.id===id)||LINES[0])});upd();
+let saved=null;try{saved=localStorage.getItem('ps-line')}catch(e){}
+setLine(LINES.some(l=>l.id===saved)?saved:'purple',true);
+/* opening */
+const intro=$('intro');let introDone=false;const endIntro=()=>{if(introDone)return;introDone=true;intro.classList.add('go');setTimeout(()=>intro.classList.add('done'),950)};
+$('skip').addEventListener('click',endIntro);intro.addEventListener('click',endIntro);addEventListener('keydown',endIntro,{once:true});
+setTimeout(endIntro,reduceM?300:3300);
 }
 </script>
 </body>
